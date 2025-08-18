@@ -1,0 +1,32 @@
+{
+  "sensor1": {
+    "name": "DHT20",
+    "location": "Lab 1",
+    "uid": "10",
+    "type": "Temperature/Humidity"
+  },
+
+  "sensor2": {
+    "name": "Door",
+    "location": "Lab 1",
+    "uid": "10",
+    "type": "Trigger"
+  },
+
+  "sensor3": {
+    "name": "Leak",
+    "location": "Lab 1",
+    "uid": "10",
+    "type": "Trigger"
+  },
+  "recording": {
+    "connection": "COM9",
+    "baud": "115200",
+    "csv": "MainRecording.CSV"
+  },
+  "abnormals": {
+    "temphigh": "35",
+    "templow": "0",
+    "humidhigh": "80"
+  }
+}

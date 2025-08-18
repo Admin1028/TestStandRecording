@@ -1,0 +1,9 @@
+{
+  "recording": {
+    "dbname": "timescale",
+    "user": "timescale",
+    "password": "thepassword",
+    "host": "10.0.80.15",
+    "port": "5433"
+  }
+}
