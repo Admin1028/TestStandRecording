@@ -80,7 +80,7 @@ def sensor_recording():
     ser = serial.Serial((Config['recording']['connection']), (Config['recording']['baud']), dsrdtr=True, timeout=1)
 
     #creates global variables
-    global ReadErrors, Temperature, Humidity, Leak, Door, Dewpoint
+    global ReadErrors, AmbientTemperature, Humidity, Leak, Door, Dewpoint
     ReadErrors = 0
 
 
@@ -90,10 +90,12 @@ def sensor_recording():
     while Recording and not stop_event.is_set():
 
         #Recieves Temperatue and Humidity data
-        Temperature = (arduino_send_receive(ser, "GetTemp"))
+        AmbientTemperature = (arduino_send_receive(ser, "GetAmbTemp"))
         Humidity = (arduino_send_receive(ser,"GetHumid"))
         Leak = (arduino_send_receive(ser, "GetLeak"))
         Door = (arduino_send_receive(ser, "GetDoor"))
+        
+
 
         #Placeholder for Stuff
         global LeakCheck, DoorCheck
@@ -121,26 +123,26 @@ def sensor_recording():
 
 
         #Checks for abnormal Temperature, Humidity, Dewpoint
-        if Temperature is not None and Humidity is not None:
+        if AmbientTemperature is not None and Humidity is not None:
             #adds to CSV
             now = datetime.datetime.now()
             CurrentTime = now.strftime("%d:%H:%M:%S")
-            open(str(path), "a").write(str(CurrentTime) + "," + (Config['sensor1']['location']) + "," + (Config['sensor1']['uid']) + "," + (Config['sensor1']['name']) + "," + str(Temperature) + "," + str(Humidity) + "," + (Config['sensor2']['uid']) + "," + (Config['sensor2']['name']) + "," + str(Door) + "," + (Config['sensor3']['uid']) + "," + (Config['sensor3']['name']) + "," + str(Leak) + "\n")
+            open(str(path), "a").write(str(CurrentTime) + "," + (Config['sensor1']['location']) + "," + (Config['sensor1']['uid']) + "," + (Config['sensor1']['name']) + "," + str(AmbientTemperature) + "," + str(Humidity) + "," + (Config['sensor2']['uid']) + "," + (Config['sensor2']['name']) + "," + str(Door) + "," + (Config['sensor3']['uid']) + "," + (Config['sensor3']['name']) + "," + str(Leak) + "\n")
             time.sleep(10)
             ReadErrors = 0
             #checks for abnormalities
-            Dewpoint = (float(Temperature) - ((100-float(Humidity))/5))
-            if (abs(Dewpoint-float(Temperature))) < 2:
+            Dewpoint = (float(AmbientTemperature) - ((100-float(Humidity))/5))
+            if (abs(Dewpoint-float(AmbientTemperature))) < 2:
                 print("Dewpoint too close to current temperature, condensation may occur")
-            if float(Temperature) > float(Config['abnormals']['temphigh']):
+            if float(AmbientTemperature) > float(Config['abnormals']['temphigh']):
                 print("Abnormal temperature too high, may cause damage to detector or incorrect readings")
-            if float(Temperature) < float(Config['abnormals']['templow']):
+            if float(AmbientTemperature) < float(Config['abnormals']['templow']):
                 print("abnormal temperature too low, may cause damage to detector or incorrect readings")
             if float(Humidity) > float(Config['abnormals']['humidhigh']):
                 print("Abnormal humidity too high, temperature control may be slower")
 
         #makes sure recording doesn't continue if not getting data for too long
-        if Humidity or Temperature is None:
+        if Humidity or AmbientTemperature is None:
             ReadErrors += 1
         # restarts and retests arduino and sensor if None readings persist
             if ReadErrors >= 5:
@@ -172,7 +174,7 @@ def sensor_recording():
                        """
     
         #inserts gathered data into DB
-        cursor.execute(INSERT_QUERY, (now, Config['sensor1']['uid'], Config['sensor1']['name'], Config['sensor1']['location'], Temperature, Humidity, Door, Leak))
+        cursor.execute(INSERT_QUERY, (now, Config['sensor1']['uid'], Config['sensor1']['name'], Config['sensor1']['location'], AmbientTemperature, Humidity, Door, Leak))
         conn.commit()
 '''
 ####################################################################################################################################################
@@ -182,8 +184,8 @@ def sensor_recording():
 #Defines functions to update GUI
 def update_temperature_display():
     try:
-        if 'Temperature' in globals() and Temperature is not None:
-            temp_label.text = f'Temperature: {Temperature}°C'
+        if 'Temperature' in globals() and AmbientTemperature is not None:
+            temp_label.text = f'Temperature: {AmbientTemperature}°C'
         else:
             temp_label.text = 'Temperature: --°C'
     except:
